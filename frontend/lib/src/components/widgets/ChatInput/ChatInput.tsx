@@ -106,6 +106,7 @@ function ChatInput({
   const counterRef = useRef(0)
   const chatInputRef = useRef<HTMLTextAreaElement>(null)
   const processedSetValueRef = useRef(false)
+  const waveformContainerRef = useRef<HTMLDivElement>(null)
 
   const { width, elementRef } = useCalculatedDimensions()
   const { innerWidth, innerHeight } = useWindowDimensionsContext()
@@ -121,8 +122,9 @@ function ChatInput({
 
   // Create waveform controller for audio recording
   const controller = useWaveformController({
+    containerRef: waveformContainerRef,
     events: {
-      onApprove: (wav: Blob) => {
+      onApprove: async (wav: Blob) => {
         // Convert blob to File
         const timestamp = new Date().toISOString().replace(/[:.]/g, "-")
         const audioFile = new File([wav], `audio-${timestamp}.wav`, {
@@ -131,7 +133,7 @@ function ChatInput({
 
         // Handle async upload logic
         /* eslint-disable @typescript-eslint/no-use-before-define */
-        ;(async () => {
+        await (async () => {
           try {
             // 1. Fetch upload URL
             const fileURLsArray = await uploadClient.fetchFileURLs([audioFile])
